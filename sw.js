@@ -1,4 +1,4 @@
-const prefix='hikerun:'+self.registration.scope+':',version=prefix+'forest-24'
+const prefix='hikerun:'+self.registration.scope+':',version=prefix+'forest-25'
 const files=['images/forest-title.png','images/bluebird-logo09.png','images/forest-cover.png','index.html','style.css','manifest.webmanifest','images/crest.svg','images/swipe.svg','images/icon192.png','images/icon512.png',...['lib/three.module.min','lib/firebase','history','stats','member','main','audio','chase','canyon','biomes','art','model','run','touch','trees','swing','wildlife','world'].map(n=>'src/'+n+'.js')]
 const url=f=>new URL(f,self.registration.scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{

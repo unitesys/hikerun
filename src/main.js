@@ -236,7 +236,7 @@ const demo=$('demoPlayer'),movie=$('demoVideo')
 $('showDemo').onclick=()=>{
  $('demoError').hidden=true
  demo.showModal()
- movie.src='recordings/forest-run-advanced-383m.mp4'
+ movie.src='recordings/forest-run-advanced-383m.mp4?v=forest25'
  movie.play().catch(()=>{})
 }
 movie.onerror=()=>{if(demo.open)$('demoError').hidden=false}
