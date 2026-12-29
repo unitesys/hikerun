@@ -235,6 +235,7 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
  shade.rotation.order='YXZ';shade.rotation.y=-p.a;shade.rotation.x=-PI/2+path.bend(s)[1]
  shade.material.opacity=.33-run.y*.09
  pose(h,menu?clock*2:run.stride,run.air?1-run.air/run.flight:0,lean,sl,fall,!menu,sin(PI*run.land/.17),sin(path.bend(s)[1]),run.flight>1,run.leadLeg)
+ if(run.stumble&&!reduce)h.top.rotation.x-=.56*sin(PI*run.stumble/.45)
  drawWildlife(run,s,base,fall)
  drawSwing(h,run,s,base,clock)
  flutter(run,base,s,clock,fx&&!reduce);dust.visible=fx

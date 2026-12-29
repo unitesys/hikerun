@@ -3,7 +3,7 @@ import {volume,listen,soundtrack} from './audio.js'
 import {status} from './chase.js'
 import {Run,forests,difficulties,hazards,dt,laneWidth,hit} from './run.js'
 import {draw} from './world.js'
-import {bindSwipe,swipeAction,gestures,cue,touchGuide} from './touch.js'
+import {bindSprint,bindSwipe,swipeAction,gestures,cue,touchGuide} from './touch.js'
 const mobile=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer: fine)').matches
 document.documentElement.classList.toggle('mobile',mobile)
 const $=id=>document.getElementById(id)
@@ -45,6 +45,7 @@ function home(){
  choose(male)
 }
 function start(){
+ resetInputs()
  const seed=fixed===null?Math.floor(Math.random()*2147483646)+1:Number(fixed)||1
  run=new Run(seed,Number.isInteger(practice)&&practice>=0&&practice<hazards.length?practice:-1,Math.min(20000,Math.max(0,Number(query.get('start'))||0)),+$('difficulty').value,+$('forest').value)
  listen(true);samples=seconds=0
@@ -53,7 +54,7 @@ function start(){
  update()
 }
 function modal(name,title,content,buttons){
- listen(false);cancelSwipe();$('overlay').classList.toggle('guide',name==='guide');$('overlay').classList.toggle('settings',name==='settings');state=name;$('content').scrollTop=0;$('title').textContent=title;$('content').innerHTML=content;$('overlay').hidden=false
+ listen(false);resetInputs();$('overlay').classList.toggle('guide',name==='guide');$('overlay').classList.toggle('settings',name==='settings');state=name;$('content').scrollTop=0;$('title').textContent=title;$('content').innerHTML=content;$('overlay').hidden=false
  $('actions').replaceChildren()
  for(const [label,cb] of buttons){
   const b=document.createElement('button');b.textContent=label;b.onclick=cb;$('actions').append(b)
@@ -102,6 +103,13 @@ function settings(fromRun=false){
  const fallback=()=>{$('screen').replaceWith('可加入主畫面後開啟')}
  if(!document.fullscreenEnabled)fallback()
  else $('screen').onclick=()=> (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(fallback)
+ if(mobile){
+  for(const [id,label] of [['leftSprint','衝刺鍵放左側'],['tapSprint','點按切換衝刺']]){
+   $('content').insertAdjacentHTML('beforeend','<label>'+label+'<input type="checkbox" id="'+id+'"></label>')
+   $(id).checked=!!read(id)
+   $(id).onchange=e=>{store(id,+e.target.checked);placeSprint()}
+  }
+ }
  if(mobile&&typeof navigator.vibrate==='function'){
   $('content').insertAdjacentHTML('beforeend','<label>碰撞與抓繩震動<input type="checkbox" id="haptic"></label>')
   $('haptic').checked=vibrate
@@ -116,11 +124,11 @@ function settings(fromRun=false){
 function practiceMode(){return run.practice>=0||query.has('start')}
 function end(){
  document.querySelector('main').classList.remove('crash')
- const [title,action,key]=hazards[run.over.type]
+ const [title,action,key]=hazards[run.over.type]||['黑熊追上了','衝刺或完美閃避','']
  const d=Math.floor(run.s),ranked=!practiceMode(),high=ranked&&run.score>read('score2')
  if(high)store('score2',run.score)
  if(ranked&&d>read('distance'))store('distance',d)
- modal('end',high?'刷新最高分！':'本次挑戰結束',row(title,mobile?gestures[run.over.type][1]:action+' '+key)+row('距離',d+' m')+row('收集松果',run.fruit+' 顆')+row('成功閃避',run.passed+' 次')+row('最佳連擊',run.bestCombo)+row('完美閃避',run.perfect)+row('成功逃脫',run.escapes)+row(practiceMode()?'練習分數':'總分',run.score),[['回首頁',home],['再跑一次',start]])
+ modal('end',high?'刷新最高分！':'本次挑戰結束',row(title,mobile&&run.over.type>=0?gestures[run.over.type][1]:action+' '+key)+row('距離',d+' m')+row('收集松果',run.fruit+' 顆')+row('成功閃避',run.passed+' 次')+row('最佳連擊',run.bestCombo)+row('完美閃避',run.perfect)+row('成功逃脫',run.escapes)+row(practiceMode()?'練習分數':'總分',run.score),[['回首頁',home],['再跑一次',start]])
 }
 function update(){
  status(run,reduce,effects&&autoStage===0);soundtrack(run)
@@ -154,7 +162,7 @@ function loop(now){
   while(elapsed>=dt&&!run.over){run.tick();elapsed-=dt}
   if(!swinging&&run.swing)pulse(24)
   update()
-  if(run.over){pulse([65,45,85]);state='crash';elapsed=0;if(!reduce)document.querySelector('main').classList.add('crash')}
+  if(run.over){resetInputs();pulse([65,45,85]);state='crash';elapsed=0;if(!reduce)document.querySelector('main').classList.add('crash')}
  }
  if(state==='crash'){failed+=delta;if(failed>.64){end();return}}
  draw(renderer,run,male,state==='home',Math.min(1,failed*2.4),time,low,elapsed,effects&&autoStage===0,reduce)
@@ -165,8 +173,24 @@ function loop(now){
  }
 }
 let fpsTime=0
+const shifts=new Set()
+let pressing=false,tap=false
+function placeSprint(){
+ tap=mobile&&!!read('tapSprint')
+ $('sprint').classList.toggle('left',mobile&&!!read('leftSprint'))
+}
+placeSprint()
+const cancelSprint=bindSprint($('sprint'),()=>state==='run',value=>{
+ pressing=value==='toggle'?!run.held:value
+ run.sprint(pressing||shifts.size>0)
+},()=>tap)
+function resetInputs(){shifts.clear();cancelSprint();cancelSwipe()}
+window.addEventListener('keyup',e=>{
+ if(shifts.delete(e.code)&&!shifts.size&&!pressing)run.sprint(false)
+})
 const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'jump',KeyS:'slide',ArrowDown:'slide',Space:'long'}
 window.addEventListener('keydown',e=>{
+ if(state==='run'&&!e.repeat&&['ShiftLeft','ShiftRight'].includes(e.code)){shifts.add(e.code);run.sprint(true)}
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(['Escape','KeyP'].includes(e.code)&&!e.repeat){
   if(state==='guide'||state==='settings')$('actions').lastChild.click()
@@ -182,7 +206,7 @@ if(mobile){
  window.addEventListener('resize',()=>{cancelSwipe();if(renderer)resolution()})
  matchMedia('(orientation: portrait)').addEventListener('change',()=>{if(state==='run')pause()})
 }
-$('guide').onclick=()=>modal('guide','玩法說明',(mobile?touchGuide(row):row('左右換道','← → 或 A D')+row('倒木、水坑、亂石、山豬群','↑ 或 W')+row('擺盪繩索','走中間，↑ 跳起抓繩')+row('跨越斷崖','空白鍵大跳')+row('橫木、低飛貓頭鷹','↓ 或 S 滑鏟')+row('側倒木、亂石、泥坑／樹叢','可換道／走中間')+row('暫停或繼續','Esc 或 P')+row('每公尺／松果／閃避','1／15／30 分'))+row('傾倒大樹、擺藤／滾石、滑坡','靠右／靠左')+row('崩塌木橋／獨木橋','跳過／置中')+row('樹洞／連根／雙繩','置中滑鏟／分兩次跳／置中跳兩次')+row('每組收松果並通過','連擊最高 ×5，漏收歸零')+row('完美閃避／追逐通過三次','加 15／150 分')+row('隨機換景／首次追逐',difficulties[+$('difficulty').value].length+' m／'+difficulties[+$('difficulty').value].first+' m 起'),[['返回',home]])
+$('guide').onclick=()=>modal('guide','玩法說明',(mobile?touchGuide(row):row('左右換道','← → 或 A D')+row('倒木、水坑、亂石、山豬群','↑ 或 W')+row('擺盪繩索','走中間，↑ 跳起抓繩')+row('跨越斷崖','空白鍵大跳')+row('橫木、低飛貓頭鷹','↓ 或 S 滑鏟')+row('側倒木、亂石、泥坑／樹叢','可換道／走中間')+row('暫停或繼續','Esc 或 P')+row('每公尺／松果／閃避','1／15／30 分'))+row('傾倒大樹、擺藤／滾石、滑坡','靠右／靠左')+row('崩塌木橋／獨木橋','跳過／置中')+row('樹洞／連根／雙繩','置中滑鏟／分兩次跳／置中跳兩次')+row('每組收松果並通過','連擊最高 ×5，漏收歸零')+row('完美／其他追逐閃避三次','加 15／150 分')+row('衝刺加速 30%',mobile?(tap?'點閃電鍵切換':'長按閃電鍵'):'長按 Shift')+row('消耗／回復／松果','−25／+8／+5，耗盡回 25 再按')+row('黑熊追逐・通過／完美','拉開 1／3 m，撞擊 −5 m')+row('拉開 20 m 加 150 分','0 m 失敗，撐過 20 秒安全')+row('隨機換景／首次追逐',difficulties[+$('difficulty').value].length+' m／'+difficulties[+$('difficulty').value].first+' m 起'),[['返回',home]])
 $('settings').onclick=()=>settings();$('pause').onclick=pause
 for(const b of document.querySelectorAll('[data-sex]'))b.onclick=()=>choose(+b.dataset.sex)
 try{

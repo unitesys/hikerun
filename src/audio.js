@@ -65,7 +65,7 @@ export function soundtrack(r){
  const step=Math.floor(r.stride/Math.PI)
  if(c&&!c.finish&&step!==prev.step){
   if(c.kind===2)soundAt(185+step%4*11,.34,.065,Math.sin(step),true)
-  else if(c.kind===1||c.kind===0)soundAt(250,.26,.75,step%2?.7:-.7)
+  else if(c.kind===1||c.kind===0)soundAt(250,.26,c.kind===0?1.12-.045*c.distance:.75,step%2?.7:-.7)
  }
  if(step!==prev.step&&!r.air&&!r.slide&&!r.swing){
   const wood=r.objects.some(a=>[13,15].includes(a.type)&&a.s-3<=r.s&&a.s+a.width+3>=r.s)
@@ -78,5 +78,7 @@ export function soundtrack(r){
  if(!prev.swing&&r.swing)soundAt(650,.34,.58)
  if(r.over||prev.air&&!r.air&&!r.swing)soundAt(380,.32,r.over?1.5:.75)
  if(r.over?.type===7||prev.target!==o&&prev.target?.type===17)soundAt(3050,.4,.31)
- Object.assign(prev,{step,fruit:r.fruit,air:r.air,slide:r.slide,swing:r.swing,chase:c,target:o})
+ if(r.perfect>(prev.perfect||0))soundAt(1440,.21,.14,0,true)
+ if(r.stumble&&!prev.stumble)soundAt(175,.31,.82)
+ Object.assign(prev,{perfect:r.perfect,stumble:r.stumble,step,fruit:r.fruit,air:r.air,slide:r.slide,swing:r.swing,chase:c,target:o})
 }

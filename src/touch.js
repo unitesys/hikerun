@@ -1,4 +1,22 @@
 // 手勢在跨過門檻時就送出，同一根手指只觸發一次。
+export function bindSprint(button,enabled,press,toggle){
+ let id=null
+ button.addEventListener('pointerdown',e=>{
+  if(id!==null||!enabled()||e.button!==0)return
+  id=e.pointerId
+  button.setPointerCapture(id)
+  press(toggle()?'toggle':true)
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  button.addEventListener(event,e=>{
+   if(id!==e.pointerId)return
+   id=null
+   if(event!=='pointerup'||!toggle())press(false)
+  })
+ }
+ return ()=>{id=null;press(false)}
+}
+
 export function bindSwipe(view,enabled,send){
  let finger=null
  function cancel(){finger=null}
@@ -13,7 +31,7 @@ export function bindSwipe(view,enabled,send){
   send(dx>dy?(x<0?'left':'right'):(y<0?'jump':'slide'))
  }
  view.addEventListener('pointerdown',e=>{
-  if(!enabled()||!e.isPrimary||e.button!==0)return
+  if(!enabled()||finger||e.button!==0)return
   finger={id:e.pointerId,x:e.clientX,y:e.clientY,threshold:Math.max(14,Math.min(24,Math.min(view.clientWidth,view.clientHeight)*.043))}
   if(view.hasPointerCapture(e.pointerId)===false)view.setPointerCapture(e.pointerId)
  })
