@@ -3,7 +3,7 @@
 <body><main>
 <canvas id="view"></canvas>
 <section id="home">
-<header><img src="images/bluebird-logo09.png" alt="">青鳥趴趴走<span>山林系列</span></header>
+<header><a href="https://www.youtube.com/channel/UCfwpTLtPJEbrPRxIKJtxMwg" target="_blank" rel="noopener noreferrer" title="前往趴趴走的青鳥 YouTube 頻道（另開分頁）"><img src="images/bluebird-logo09.png" alt="趴趴走的青鳥 YouTube 頻道（另開分頁）"></a>青鳥趴趴走<span>山林系列</span></header>
 <div id="intro">
 <div class="over">FOREST RUN</div>
 <h1><img src="images/forest-title.png" alt="森林跑跑跑 RUN"></h1>
@@ -12,11 +12,36 @@
 <div id="modes"><label>難度<select id="difficulty"></select></label><label>森林環境<select id="forest"><option value="-1">隨機（依難度）</option></select></label></div>
 <button class="gold" id="start" disabled>森林載入中…</button>
 <div class="best">最佳距離 <strong id="best">0 m</strong>　最高分 <strong id="record">0</strong></div>
+<button id="account">登入／加入會員</button>
 </div>
-<nav><button id="guide">玩法說明</button><button id="settings">畫面與聲音</button></nav>
-<div class="keys"><kbd>←</kbd><kbd>→</kbd> 換道　 <kbd>↑</kbd> 跳躍　 <kbd>↓</kbd> 滑鏟　 <kbd>空白鍵</kbd> 大跳躍</div>
+<nav><button id="showDemo" aria-haspopup="dialog">遊戲展示</button><button id="guide">玩法說明</button><button id="settings">畫面與聲音</button></nav>
+<div class="copyright-footer"><span>© 2026 <a href="https://www.unitesys.com.tw" target="_blank" rel="noopener noreferrer">雲太系統</a></span> <a class="feedback-link" href="mailto:blacleagle1028@gmail.com?subject=%E6%A3%AE%E6%9E%97%E8%B7%91%E8%B7%91%E8%B7%91%20RUN%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B"><svg class="feedback-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3" fill="#fff2ce"/><path d="m3 6 9 7 9-7M3 18l6-6m12 6-6-6" fill="none"/></svg>意見回饋</a><button id="showStats" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#ffc355" stroke="#885023" stroke-width="1.5"><rect x="2" y="12" width="5" height="9" rx="1"/><rect x="10" y="4" width="5" height="17" rx="1"/><rect x="18" y="8" width="5" height="13" rx="1"/></svg>遊玩統計</button></div>
 </section>
 <section id="hud" hidden><div class="strip"><div><img src="images/bluebird-logo09.png" alt=""><b id="distance"></b><small id="speed"></small></div><div><span class="nut"></span><b id="count"></b><small>分數</small><b id="score"></b></div><button id="pause" aria-label="暫停">Ⅱ</button></div><button type="button" id="sprint" aria-label="衝刺" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 1 3 14h7l-1 9 12-14h-8z"/></svg><span id="charge">100%</span></button><div id="danger" hidden></div><div id="notice"></div><div id="combo"></div><div id="hint" hidden></div><div id="meters" hidden></div></section>
 <section id="overlay" hidden><article><div class="over">FOREST RUN</div><h2 id="title"></h2><div id="content"></div><div id="actions"></div></article></section>
 <output id="error" hidden></output>
+<dialog id="member" aria-labelledby="memberTitle">
+<div class="memberTop"><strong id="memberTitle">會員中心</strong><button id="dismiss" aria-label="關閉">×</button></div>
+<form id="loginForm">
+<p>與《青鳥趴趴走》共用帳號。驗證信箱並登入後，每局自動儲存。</p>
+<label>電子郵件<input name="email" type="email" autocomplete="username" required></label>
+<label>密碼<input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+<label id="newName" hidden>玩家名稱<input name="nickname" maxlength="24" autocomplete="nickname" disabled></label>
+<button class="gold" id="loginSubmit">登入</button>
+<div class="memberButtons"><button type="button" id="join">加入會員</button><button type="button" id="forgot">忘記密碼</button></div>
+</form>
+<div id="verification" hidden><p>請開啟驗證信中的連結，再回來按「已完成驗證」。</p><button id="checked" class="gold">已完成驗證</button><button id="resend">重寄驗證信</button></div>
+<div id="profile" hidden>
+<div class="memberButtons"><button id="rename">修改名稱</button><button id="refreshRuns">重新同步</button></div>
+<form id="editName" hidden><label>兩款遊戲共用的玩家名稱<input name="nickname" maxlength="24" autocomplete="nickname" required></label><button class="gold">儲存名稱</button></form>
+</div>
+<output id="memberStatus" role="status"></output>
+<div id="runs"></div><button id="moreRuns" hidden>載入更多</button>
+<button id="logout" hidden>登出</button>
+</dialog>
+<dialog id="demoPlayer" aria-labelledby="demoLabel">
+<div><strong id="demoLabel">遊戲展示 · 進階難度</strong><button id="closeDemo" aria-label="關閉影片">×</button></div>
+<video id="demoVideo" controls playsinline muted preload="none" aria-label="進階模式實玩，含黑熊追逐"></video>
+<p id="demoError" hidden>無法載入影片，請確認網路連線後再試。</p>
+</dialog>
 </main><script type="module" src="src/main.js"></script></body></html>

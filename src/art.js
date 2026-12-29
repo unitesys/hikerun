@@ -21,13 +21,6 @@ export function models(){
   rock(g,0x145848,0,7.3,0,3.3,1.98,3.1)
   rock(g,0x45883d,-.26,8.7,.32,2.8,1.43,2.7)
  })
- make('ditch',g=>{
-  box(g,0x10222c,0,-6.9,0,6,.19,1.14)
-  for(const d of [-1,1]){
-   box(g,0x4c3637,d*3.02,-3.58,0,.22,7.09,1.15)
-   for(let q=0;q<5;q++)rock(g,[0x79513d,0x60443c,0x49383b,0x342d33,0x222733][q],d*2.97,-.54-q*1.34,0,.39+.15*sin(q*4+d),q?.99:.54,.79)
-  }
- })
  make('trunk',g=>{
   rod(g,0x4c3340,[0,-1,0],[.22,8,0],.49,.59,9)
   for(let i=0;i<5;i++){
@@ -93,7 +86,7 @@ export function models(){
   rod(g,0x7a3a1c,[0,.13,0],[.045,.34,0],.043)
   rock(g,0x94da34,.11,.25,0,.16,.064,.078).rotation.z=.44
  })
- for(let v=0;v<3;v++)for(let i=0;i<8;i++)make('o'+i+'_'+v,g=>{
+ for(let v=0;v<3;v++)for(let i=0;i<8;i++)if(i!==4)make('o'+i+'_'+v,g=>{
   const wood=[0x763921,0x573429,0x905834][v],edge=0xf8b356,deep=0x4a2930
   function log(x,y,z,dx,dy,dz,r){
    const a=[x,y,z],b=[dx,dy,dz]
@@ -179,21 +172,6 @@ export function models(){
     const x=j*.42-1.33
     rod(g,wood,[x,.95,0],[x-.21,1.24+.27*cos(j),-.1],.092,.31,6)
     leaves(x,1.28+.28*cos(j),-.09,.42)
-   }
-  }
-  if(i===4){
-   box(g,0x272433,0,-3.61,0,6,7.14,.09)
-   for(let j=-5;j<=5;j++){
-    if(v===1){
-     const len=1.4+.78*cos(j*5)
-     rod(g,0x477036,[j*.55,0,.12],[j*.55+.17,-len,.38],.046,.38,5)
-     leaves(j*.55+.17,-len,.38,.26)
-    }
-    if(v===2)rock(g,0x686672,j*.55,-.69+.16*sin(j*7),.29,.42,.59,.49)
-    for(let k=0;k<5;k++){
-     rock(g,[0x91603e,0x71503e,0x564139,0x433537,0x302736][k],j*.55,-.46-1.35*k,.084*sin(v*j*4),.45+.09*sin(j),k?1.04:.46,.24+.16*cos(j*4+k))
-    }
-    rod(g,wood,[j*.55,-.1,.19],[j*.55+.12,-.8-.33*sin(j*4),.29],.058,.1,5)
    }
   }
   if(i===5){

@@ -1,5 +1,5 @@
 import {forests,threats,multiplier} from './run.js'
-import {group,rock,rod,batch,cone,sin,cos,PI} from './model.js'
+import {scene,shadow,group,rock,rod,batch,cone,sin,cos,PI} from './model.js'
 function buildBear(g){
  const b=group(g)
  rock(b,0x23232b,0,0,-.16,.47,.47,.77)
@@ -23,24 +23,38 @@ function buildBear(g){
  rock(b,0x151318,0,.445,.82,.093,.061,.045)
  batch(b)
 }
-function gallop(g,c,a,t,reduce){
- const near=1-c.distance/20,beat=reduce?0:sin(t*13)
- g.scale.setScalar((.23+.14*near)*Math.min(1,a*1.2))
- g.position.set(-.67*a,-.84+.14*near+.03*beat-(reduce?0:Math.max(0,1-t)*.6),0)
- g.rotation.y=.69
- g.children[0].rotation.x=-beat*.1
- for(const leg of g.children)if(leg.userData.phase)leg.rotation.x=leg.userData.phase*beat*.85
+// 依步道路徑跟跑，將追逐距離壓縮到鏡頭可見的範圍。
+let bear,shade
+function follow(r,s,base,reduce){
+ const c=r.bear,t=r.time-c.at,beat=reduce?0:sin(r.stride*.85)
+ if(!bear){
+  bear=group(scene)
+  buildBear(bear)
+  shade=shadow(scene,.56,.76)
+ }
+ const lag=1.48+.143*c.distance+(reduce?0:Math.max(0,1-t)*3)
+ const x=c.trackX,at=s-lag,p=r.path.at(at,x),slope=r.path.bend(at)[1]
+ const yaw=-p.a+Math.atan2(r.x-x,lag)
+ bear.visible=shade.visible=true
+ bear.position.set(p.x-base.x,p.y-base.y+.62+.045*beat*beat,p.z-base.z)
+ bear.rotation.set(-slope,PI+yaw,0,'YXZ')
+ bear.children[0].rotation.x=-beat*.09
+ for(const leg of bear.children)if(leg.userData.phase)leg.rotation.x=leg.userData.phase*beat*.85
+ shade.position.set(p.x-base.x,p.y-base.y+.045,p.z-base.z)
+ shade.rotation.set(-PI/2+slope,-p.a,0,'YXZ')
 }
 let root
-export function pursuit(camera,r,menu,reduce){
+export function pursuit(camera,r,menu,reduce,s,base){
+ if(bear)bear.visible=shade.visible=false
  const c=r.chase
  if(root)root.visible=false
  if(menu||!c||c.finish)return
+ if(r.bear)return follow(r,s,base,reduce)
  if(!root){
   root=group(camera)
   for(let k=0;k<5;k++){
    const g=group(root)
-   if(!k){buildBear(g);continue}
+   if(!k)continue
    for(const d of [-1,1]){
     if(k===2||k===3){
      for(let i=0;i<4;i++){
@@ -67,7 +81,7 @@ export function pursuit(camera,r,menu,reduce){
  const t=reduce?1:r.time-c.at,h=Math.tan(camera.fov*PI/360),a=camera.aspect
  root.scale.setScalar(h);root.position.z=-1
  root.children.forEach((g,i)=>g.visible=i===c.kind)
- if(!c.kind)return gallop(root.children[0],c,a,t,reduce)
+ 
  const swarm=c.kind===2,stones=c.kind===3
  root.children[c.kind].children.forEach((b,i,list)=>{
   const d=i<list.length/2?-1:1
@@ -98,7 +112,7 @@ export function status(r,reduce,fx){
   danger.textContent=(t<2?'黑熊逼近！':c.distance<=5?'危險！':'黑熊追逐 ')+c.distance.toFixed(1)+'/20 m　'+(t<2?'快衝刺':Math.ceil(22-t)+' 秒')
  }else if(c)danger.textContent=c.finish?((c.won??(c.count>=3))?'成功逃脫　+150':'安全脫離'):threats[c.kind]+(t<2?'逼近！':'　'+Math.min(c.count,3)+'/3　'+Math.max(0,Math.ceil(22-t))+'秒')
  $('combo').hidden=!r.combo
- $('combo').textContent=r.combo+' 連擊　×'+multiplier(r.combo)
+ $('combo').textContent='連續閃避 '+r.combo+'　×'+multiplier(r.combo)
  const hill=r.grade>.01?'　↗ 上坡':r.grade<-.01?'　↘ 下坡':'　平路'
  $('notice').textContent=r.notification?.until>r.time?r.notification.label:r.boost?'滑坡加速':forests[r.zone()]+hill
 }

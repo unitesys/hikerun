@@ -1,3 +1,4 @@
+import {bank,sag,ravines} from './canyon.js'
 import {pursuit} from './chase.js'
 import {T,scene,vec,hiker,shadow,clamp,sin,cos,PI} from './model.js'
 import {drawSwing} from './swing.js'
@@ -60,7 +61,6 @@ class Section{
   const path=run.path,origin=this.origin=path.at(start)
   this.start=start;this.pool.clear()
   let j=start*234,rand=()=>hash(++j,run.seed)
-  const bank=(v,u)=>Math.max(0,Math.abs(u)-3)*(.46+.18*sin(v*.33+u*.3)+.11*cos(u*.83-v*.48))
   const {position,color,uv}=this.geo.attributes,idx=this.geo.index,n=columns.length
   let cursor=0
   for(let i=0;i<=12;i++){
@@ -72,13 +72,15 @@ class Section{
     const tone=sin(s*.49+u*.62)+.6*cos(u*1.77-s*.37)
     c.set(Math.abs(u)>9?0x124b41:tone>.82?0x91bb39:tone>-.2?0x62a43d:tone>-.86?0x348447:0x216448)
     color.setXYZ(k,c.r,c.g,c.b)
-    if(i===12||m===n-1||gap&&m>=5&&m<=8)continue
+    if(i===12||m===n-1||gap)continue
     idx.array.set([k,k+1,k+n,k+1,k+n+1,k+n],cursor);cursor+=6
    }
   }
   for(const a of [position,color,uv,idx])a.needsUpdate=true
   this.geo.setDrawRange(0,cursor)
   const plant=(name,v,u,size,h=size,rot=rand()*6.28)=>{
+   const margin=/tree|trunk|bamboo|arch|falls/i.test(name)?6:.6
+   if(run.objects.some(o=>isGap(o.type)&&v>o.s-margin&&v<o.s+o.width+margin))return
    const p=path.at(v,u)
    this.pool.add(name,p.x-origin.x,p.y-origin.y+bank(v,u),p.z-origin.z,rot,size,h,size)
   }
@@ -114,7 +116,7 @@ class Section{
   this.pool.flush()
  }
 }
-const parts=Array.from({length:8},()=>new Section()),things=new Pool(scene,{ditch:68,pine:42,plank:48,beam:96,treefall:6,boulder:6,roots:8,vine:6,mud:45,hollow:6,...Object.fromEntries(Array.from({length:24},(_,i)=>['o'+Math.floor(i/3)+'_'+i%3,8]))})
+const parts=Array.from({length:8},()=>new Section()),things=new Pool(scene,{pine:42,plank:48,beam:96,treefall:6,boulder:6,roots:8,vine:6,mud:45,hollow:6,...Object.fromEntries(Array.from({length:24},(_,i)=>['o'+Math.floor(i/3)+'_'+i%3,8]).filter(([id])=>!id.startsWith("o4_")))})
 const camera=new T.PerspectiveCamera(51,16/9,.06,76)
 scene.background=new T.Color(0xb6dfba);scene.fog=new T.FogExp2(0xa1cfaf,.035)
 scene.add(new T.HemisphereLight(0xfff6d6,0x92b1cc,1.73))
@@ -207,6 +209,8 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
   const a=part.origin
   part.g.position.set(a.x-base.x,a.y-base.y,a.z-base.z)
  }
+ ravines(run,s,base,low)
+ const bridge=run.objects.find(o=>o.type===20&&s>=o.s&&s<o.s+o.width),deck=bridge?sag(bridge,s):0
  things.clear()
  function place(id,v,u,h,w=1,rot=0){
   const q=path.at(v,u)
@@ -214,12 +218,9 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
  }
  for(const o of run.objects){
   if(o.s+o.width<s-(isGap(o.type)?10:1.6)||o.s>s+48)continue
-  if(o.type===8||o.type===9)continue
+  if(o.type===8||o.type===9||o.type===15||o.type===20||o.type===4||isRope(o.type))continue
   if(o.type>=11&&o.type!==19){special(things,base,path,s,o,clock);continue}
-  const id='o'+(isRope(o.type)?4:o.type)+'_'+o.variant
-  if(o.type===4||isRope(o.type)){
-   for(let m=.5;m<o.width;m++)place('ditch',o.s+m,0,0);place(id,o.s,0,0);place(id,o.s+o.width,0,0);continue
-  }
+  const id='o'+o.type+'_'+o.variant
   place(id,o.s+o.width*.5,(o.left+o.right)/2,0,(o.right-o.left)/(o.type===2?3.87:o.type===3?3.95:o.type===6?3.69:5.58))
  }
  for(const item of run.coins)if(!item.taken&&item.s>s-5&&item.s<s+44)place('pine',item.s,item.x,item.y+.06*sin(clock*3+item.s),1,clock*2)
@@ -228,10 +229,10 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
  const ease=x=>x*x*(3-2*x)
  const lean=clamp((run.lane*1.83-run.fromX)*.54,-1,1)*sin(PI*run.shift)
  const sl=ease(clamp(Math.min(.86-run.slide,run.slide)/.135,0,1))
- const drop=[4,10,13,15,19].includes(run.over?.type)
- h.root.position.set(p.x-base.x,run.y-(drop?fall*5:0),p.z-base.z)
+ const drop=isGap(run.over?.type)
+ h.root.position.set(p.x-base.x,run.y+deck-(drop?fall*5:0),p.z-base.z)
  h.root.rotation.y=-p.a-lean*.37+(menu?PI-.16:0)
- shade.position.set(p.x-base.x,.043,p.z-base.z);shade.visible=!drop&&!([4,10,13,19].includes(run.target?.type)&&s>=run.target.s&&s<run.target.s+run.target.width)
+ shade.position.set(p.x-base.x,.043+deck,p.z-base.z);shade.visible=!drop&&!([4,10,13,19].includes(run.target?.type)&&s>=run.target.s&&s<run.target.s+run.target.width)
  shade.rotation.order='YXZ';shade.rotation.y=-p.a;shade.rotation.x=-PI/2+path.bend(s)[1]
  shade.material.opacity=.33-run.y*.09
  pose(h,menu?clock*2:run.stride,run.air?1-run.air/run.flight:0,lean,sl,fall,!menu,sin(PI*run.land/.17),sin(path.bend(s)[1]),run.flight>1,run.leadLeg)
@@ -263,10 +264,15 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
   camera.position.set(1.18+.13*sin(clock*.34),1.36,3.69)
   camera.lookAt(-1.61+1.72*narrow,.95-1.14*narrow,.36)
  }else{
-  const from=path.at(s-5.29,run.x*(.34+.54*narrow)),to=path.at(s+6.53,run.x*(.25+.38*narrow))
-  camera.position.set(from.x-base.x,3.18+(from.y-base.y)*.68+run.y*.43+(reduce?0:-.06*sin(PI*run.land/.17)),from.z-base.z)
-  camera.lookAt(to.x-base.x+narrow*(2*p.x-from.x-to.x)*.6,
-   .91+(to.y-base.y)*.44+run.y*.4+narrow*.74,to.z-base.z+narrow*(2*p.z-from.z-to.z)*.6)
+  const chase=run.chase
+  const pull=chase?.kind===0&&(!reduce||!chase.finish)?(reduce?1:ease(clamp(chase.finish?1-(run.time-chase.finish):run.time-chase.at,0,1))):0
+  const gap=run.objects.find(o=>isGap(o.type)&&s>o.s-9&&s<o.s+o.width+7)
+  const lift=gap&&!reduce?ease(clamp(Math.min((s-gap.s+9)/11,(gap.s+gap.width+7-s)/9),0,1)):0
+  const side=gap&&isRope(gap.type)?lift*2.1*(1-narrow):0
+  const from=path.at(s-5.29-2.8*pull,run.x*(.34+.54*narrow)+side),to=path.at(s+6.53,run.x*(.25+.38*narrow))
+  camera.position.set(from.x-base.x,3.18+lift*1.14+.74*pull+(from.y-base.y)*(.68+.32*pull)+run.y*.43+(reduce?0:-.06*sin(PI*run.land/.17)),from.z-base.z)
+  camera.lookAt(to.x-base.x-side*Math.cos(from.a)+narrow*(2*p.x-from.x-to.x)*.6,
+   .91-lift*.85+(to.y-base.y)*.44+run.y*.4+narrow*.74,to.z-base.z-side*Math.sin(from.a)+narrow*(2*p.z-from.z-to.z)*.6)
   if(!reduce)camera.rotateZ((to.a-from.a)*.059)
  }
  lamp.value=palette(s,terrain,low,run);sun.intensity=2.12-lamp.value*1.55;center.value=s%65536
@@ -274,6 +280,6 @@ export function draw(renderer,run,male,menu,fall,clock,low,alpha,fx=true,reduce=
  dust.material.color.set(wet?0xa5f5ff:lamp.value>.5?0xfdff6f:0xffda85)
  dust.material.size=wet?.084:lamp.value>.5?.065:.043
  if(!camera.parent)scene.add(camera)
- pursuit(camera,run,menu,reduce)
+ pursuit(camera,run,menu,reduce,s,base)
  renderer.render(scene,camera)
 }

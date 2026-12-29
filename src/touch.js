@@ -53,20 +53,34 @@ export const gestures=[
  ['up','上滑跳過倒木'],['down','下滑躲過橫木'],['up','上滑跳過或右滑繞行'],
  ['up','上滑跳過或左滑繞行'],['up','斷崖上滑大跳'],['center','穿過中央樹叢'],
  ['left','左滑避開泥坑'],['up','上滑跳過水坑'],['up','山豬群・上滑跳躍'],
- ['down','貓頭鷹・下滑滑鏟'],['up','置中上滑抓繩'],['right','倒樹・右滑'],['left','滾石・左滑'],['up','木橋裂口・上滑'],['up','樹根・上滑'],['center','獨木橋・置中'],['right','擺藤・右滑'],['left','滑坡・左滑'],['down','樹洞・置中下滑'],['up','雙繩・置中上滑']
+ ['down','貓頭鷹・下滑滑鏟'],['up','置中上滑抓繩'],['right','倒樹・右滑'],['left','滾石・左滑'],['up','木橋裂口・上滑'],['up','樹根・上滑'],['center','獨木橋・置中'],['right','擺藤・右滑'],['left','滑坡・左滑'],['down','樹洞・置中下滑'],['up','單繩・置中上滑'],['center','吊橋・保持中線']
 ]
 export function cue(o,lane,ready){
  if(ready)return ['center',lane===0?'保持中間':lane>0?'保持右側':'保持左側']
- if([5,10,15,18,19].includes(o.type)&&lane){
+ if([5,10,15,18,19,20].includes(o.type)&&lane){
   const side=lane<0?['right','右滑']:['left','左滑']
   return [side[0],side[1]+'回中間'+(o.type===18?'再下滑':[10,19].includes(o.type)?'再上滑':'')]
  }
  const [icon,text]=gestures[o.type]
  return [icon,([8,9].includes(o.type)?(o.direction>0?'左側':'右側'):'')+text]
 }
-export function touchGuide(row){
- return row('左右滑','每次換一條跑道')+row('上滑跳躍','倒木、水坑、亂石、山豬群')+
- row('斷崖前上滑','自動大跳，不用長滑')+row('擺盪繩索','先回中間，再上滑抓繩')+
- row('下滑滑鏟','橫木、低飛貓頭鷹')+row('泥坑／樹叢','左滑避開／走中間')+
- row('暫停','點右上角 Ⅱ')+row('每公尺／松果／閃避','1／15／30 分')
+export function controlGuide(){
+ const moves=[
+  ['左右換道（每次一道）','左滑／右滑','← → 或 A D'],
+  ['倒木、水坑、亂石、山豬群','上滑跳躍','↑ 或 W'],
+  ['岩谷單繩','置中再上滑抓繩','置中按 ↑ 或 W'],
+  ['跨越斷崖','上滑自動大跳，不用長滑','空白鍵大跳'],
+  ['橫木、低飛貓頭鷹','下滑滑鏟','↓ 或 S'],
+  ['側倒木、亂石','左右滑繞行','← → 或 A D'],
+  ['泥坑','左滑避開','← 或 A'],
+  ['樹叢、獨木橋、岩壁吊橋','滑回中線，保持置中','換回中線，保持置中'],
+  ['傾倒大樹、擺藤','右滑靠右','→ 或 D'],
+  ['滾石、滑坡','左滑靠左','← 或 A'],
+  ['崩塌木橋','上滑跳過','↑ 或 W'],
+  ['樹洞','置中再下滑','置中按 ↓ 或 S'],
+  ['連續樹根','分兩次上滑','分兩次按 ↑ 或 W'],
+  ['衝刺加速 30%','長按閃電鍵或點按切換','按住左或右 Shift，放開減速'],
+  ['暫停或繼續','點右上角 Ⅱ／繼續奔跑','Esc 或 P']
+ ]
+ return '<table class="controlGuide"><thead><tr><th scope="col">動作／障礙</th><th scope="col">手機操作</th><th scope="col">電腦操作</th></tr></thead><tbody>'+moves.map(([action,phone,pc])=>'<tr><th scope="row">'+action+'</th><td>'+phone+'</td><td>'+pc+'</td></tr>').join('')+'</tbody></table>'
 }

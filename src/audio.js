@@ -68,7 +68,7 @@ export function soundtrack(r){
   else if(c.kind===1||c.kind===0)soundAt(250,.26,c.kind===0?1.12-.045*c.distance:.75,step%2?.7:-.7)
  }
  if(step!==prev.step&&!r.air&&!r.slide&&!r.swing){
-  const wood=r.objects.some(a=>[13,15].includes(a.type)&&a.s-3<=r.s&&a.s+a.width+3>=r.s)
+  const wood=r.objects.some(a=>[13,15,20].includes(a.type)&&a.s-3<=r.s&&a.s+a.width+3>=r.s)
   soundAt(wood?1020:[720,400,540,1300,860,620,470][zone],.116,.35,step%2?.19:-.19)
   if(wood)soundAt(195,.091,.08,0,true)
  }

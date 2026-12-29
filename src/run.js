@@ -4,7 +4,7 @@ export const hazards=[
  ['左側亂石','跳躍或往右換道','↑ / →',.87],['右側倒木','跳躍或往左換道','↑ / ←',.84],
  ['斷崖','大跳躍','空白鍵',0],['夾道樹叢','走中間','',0],['泥巴坑','往左換道','←',3],['積水坑','跳躍','↑',.45],
  ['山豬群','跳躍','↑',.86],['低飛貓頭鷹','滑鏟','↓',1],['擺盪繩索','置中跳起抓繩','↑',.82],
- ['傾倒大樹','往右換道','→',4],['滾石','往左換道','←',4],['崩塌木橋','跳過裂口','↑',.1],['連續樹根','跳躍','↑',.62],['獨木橋','靠中通過','',0],['擺藤','往右換道','→',4],['泥土滑坡','靠左滑行','←',4],['巨木樹洞','置中滑鏟','↓',1],['雙繩斷谷','置中跳起抓繩','↑',.82]
+ ['傾倒大樹','往右換道','→',4],['滾石','往左換道','←',4],['崩塌木橋','跳過裂口','↑',.1],['連續樹根','跳躍','↑',.62],['獨木橋','靠中通過','',0],['擺藤','往右換道','→',4],['泥土滑坡','靠左滑行','←',4],['巨木樹洞','置中滑鏟','↓',1],['岩谷單繩','置中跳起抓繩','↑',.82],['岩壁吊橋','保持中線','',0]
 ]
 export function hash(i,seed){
  let n=Math.imul(i,1597334677)^seed
@@ -47,14 +47,14 @@ export class Path{
  }
 }
 export const isRope=t=>t===10||t===19
-export const isGap=t=>isRope(t)||t===4||t===13||t===15
+export const isGap=t=>isRope(t)||t===4||t===13||t===15||t===20
 export const multiplier=n=>n>=50?5:n>=30?4:n>=20?3:n>=10?2:n>=5?1.5:1
 export const threats=['台灣黑熊','野豬群','虎頭蜂群','山崩落石','山怪黑霧']
 export const forests=['陽光森林','巨木森林','迷霧森林','溪谷森林','竹林秘境','夕陽森林','夜間森林']
 export function hit(o,x,y,sliding){
  if(o.type===4)return y<.01
  if(o.type===18)return Math.abs(x)>.76||!sliding||y>0
- if(o.type===5||o.type===15)return Math.abs(x)>.79
+ if(o.type===5||o.type===15||o.type===20)return Math.abs(x)>.79
  if(x<o.left-.245||x>o.right+.245)return false
  if(o.type===9||o.type===1)return !sliding||y>0
  return y<hazards[o.type][3]
@@ -76,7 +76,7 @@ export class Run{
    ;[this.order[i],this.order[j]]=[this.order[j],this.order[i]]
   }
   Object.assign(this,{seed,practice,s:0,x:0,fromX:0,shift:1,land:0,stride:0,lane:0,time:0,air:0,flight:0,slide:0,y:0,fruit:0,passed:0,over:null,objects:[],swing:null,animalAt:1+seed%2,lesson:0,variants:Array(hazards.length).fill(-1),coins:[],index:0,next:30})
-  Object.assign(this,{s:start,next:start+(start>=this.mode.first?42:30),lesson:start?9:0,combo:0,bestCombo:0,bonus:0,perfect:0,escapes:0,chase:null,nextChase:this.mode.first,notification:null,boost:0})
+  Object.assign(this,{s:start,next:start+(start>=this.mode.first?42:30),lesson:start?10:0,combo:0,bestCombo:0,bonus:0,perfect:0,escapes:0,chase:null,nextChase:this.mode.first,notification:null,boost:0})
   Object.assign(this,{takeoff:1,energy:100,held:false,ramp:0,locked:false,stumble:0,encounters:0})
   this.path=new Path(seed);this.grade=Math.sin(this.path.bend(start)[1]);this.path.extend(start+110);this.populate()
  }
@@ -144,24 +144,24 @@ export class Run{
  settle(o){
   if(o.settled)return
   o.settled=true
-  this.combo=o.picked?this.combo+1:0
+  this.combo++
   this.bestCombo=Math.max(this.combo,this.bestCombo)
   this.bonus+=30*(multiplier(this.combo)-1)
   const optimal={jump:.38,long:.24,slide:.35,left:.46,right:.46}
-  const valid=o.action==='jump'?[0,2,3,7,8,10,13,14,19]:o.action==='long'?[0,2,3,4,7,8,13,14]:o.action==='slide'?[1,9,18]:[2,3,5,6,11,12,15,16,17]
+  const valid=o.action==='jump'?[0,2,3,7,8,10,13,14,19]:o.action==='long'?[0,2,3,4,7,8,13,14]:o.action==='slide'?[1,9,18]:[2,3,5,6,11,12,15,16,17,20]
   const perfect=o.action&&valid.includes(o.type)&&Math.abs(o.lead-optimal[o.action])<=.100001
   const chased=o.bearPass&&o.bearPass===this.bear
   if(chased)this.separate(perfect?3:1)
   if(perfect){
    this.perfect++;this.bonus+=15
    this.notification={label:(chased?'完美 +15　拉開 3 m':'完美閃避  +15')+([5,10,20,30,50].includes(this.combo)?' ×'+multiplier(this.combo):''),until:this.time+.65}
-  }else if([5,10,20,30,50].includes(this.combo))this.notification={label:'連擊 ×'+multiplier(this.combo),until:this.time+.65}
+  }else if([5,10,20,30,50].includes(this.combo))this.notification={label:'連續閃避 ×'+multiplier(this.combo),until:this.time+.65}
  }
  updateChase(){
   if(this.practice>=0||!this.chase&&this.s<this.nextChase)return
   if(!this.chase){
    const o=this.target,lead=this.eta(o.s)
-   if(this.air||this.swing||this.boost||lead<2.42||this.pair!=null||this.objects.some(a=>!a.done&&[4,10,13,14,15,17,18,19].includes(a.type)))return
+   if(this.air||this.swing||this.boost||lead<2.42||this.pair!=null||this.objects.some(a=>!a.done&&[4,10,13,14,15,17,18,19,20].includes(a.type)))return
    // 每個合適障礙只抽一次，避免幀率改變觸發機率。
    if(o.checked)return
    o.checked=true
@@ -171,12 +171,13 @@ export class Run{
    if(kind===this.lastKind)kind=options.find(v=>v!==kind)
    this.chase={kind,at:this.time,count:0,remaining:3-this.objects.filter(a=>!a.done).length}
    this.lastKind=kind;this.encounters++
-   if(kind===0){this.chase.distance=8;this.chase.remaining=1;return}
+   if(kind===0){this.chase.trackX=this.x;this.chase.distance=8;this.chase.remaining=1;return}
    if(this.chase.remaining===1)this.next=Math.max(this.next,Math.ceil(this.advance(this.s,12)))
    return
   }
   const c=this.chase,t=this.time-c.at
   if(this.bear){
+   c.trackX+=(this.x-c.trackX)*dt*9
    this.separate(dt*((this.sprinting?2:0)-.5))
    if(!this.over&&this.bear&&t>=22)this.finishBear(false)
    return
@@ -200,16 +201,16 @@ export class Run{
      type=r(6)<.5?8:9
      this.animalAt+=3+Math.floor(r(7)*3)
     }else{
-     const lesson=[0,2,1,10,3,4,5,6,7]
+     const lesson=[0,2,1,10,3,20,4,5,6,7]
      const themes=[[0,1,2,3,4,5,6,7,10,11,14],[11,18,14,0,3,1],[18,12,5,6,2],[13,15,7,19,4,10],[16,14,5,11,1],[17,12,3,4,19],[18,16,15,10,0,7]]
-     const deck=themes[this.zone(s)]
+     const deck=[...themes[this.zone(s)],20]
      type=this.lesson<lesson.length?lesson[this.lesson++]:deck[Math.floor(r(1)*deck.length)]
      // 在首次預警及久未觸發時預留足夠的安全路面。
-     if(!this.chase&&s>=this.nextChase+(this.encounters?120:0)&&[4,10,13,14,15,17,18,19].includes(type))type=[0,1,2,3,5,7][Math.floor(r(12)*6)]
+     if(!this.chase&&s>=this.nextChase+(this.encounters?120:0)&&[4,10,13,14,15,17,18,19,20].includes(type))type=[0,1,2,3,5,7][Math.floor(r(12)*6)]
     }
    }
    const lane=[2,11,16].includes(type)?1:[3,6,12,17].includes(type)?-1:0
-   const width=type===13?3:type===15?12:type===17?9:type===18?2:type===12?1.65:isRope(type)?Math.round(this.advance(s,1.72)-s):type===4?Math.round(this.advance(s,1.02)-s):type===6?2.5:type===7?1.96:type===5?1.95:type===2||type===3?1.28:.62
+   const width=type===20?16+2*(i%3):type===13?3:type===15?12:type===17?9:type===18?2:type===12?1.65:isRope(type)?Math.round(this.advance(s,type===19?1.93:1.72)-s):type===4?Math.round(this.advance(s,1.02)-s):type===6?2.5:type===7?1.96:type===5?1.95:type===2||type===3?1.28:.62
    const half=i>5&&r(2)<.45&&type<4
    const left=lane===-1&&type>=11?-.9:type===6?-.9:type===3?(half?.9:-.9):-2.79,right=lane===1&&type>=11?.9:type===2?(half?-.9:.9):2.79
    const previous=this.variants[type]
@@ -218,13 +219,14 @@ export class Run{
    const o={s,type,follow:follow!=null,direction:r(10)<.5?1:-1,variant,lane,width,left,right,done:false}
    this.objects.push(o)
    for(let j=-3;j<=2;j++){
-    if(isRope(type))continue
+    if(isRope(type)||type===20)continue
     const pos=s+j*1.85+(type===4?width*.5:0)
     const h=[13,14].includes(type)?Math.max(0,1.5-.14*(pos-s-width*.5)**2):type===8?Math.max(0,1.54-.145*(pos-s)**2):type===7?Math.max(0,1.55-.15*(pos-s-.98)**2):type===0?Math.max(0,1.5-.14*(pos-s)**2):type===4?Math.max(0,2.15-5.1*((pos-s-width*.5)/v)**2):0
     this.coins.push({owner:o,s:pos,x:lane*laneWidth,y:.75+h,taken:false})
    }
+   if(type===20)for(let j=0;j<=5;j++)this.coins.push({owner:o,s:s+j*width/5,x:0,y:.8-1.68*(j/5)*(1-j/5),taken:false})
    if(isRope(type))for(let j=0;j<=5;j++)this.coins.push({owner:o,s:s+j*width/5,x:0,y:.8+swingHeight(j/5),taken:false})
-   o.lastCoin=this.coins.at(-1).s
+
    if(this.chase&&!this.chase.finish&&this.chase.remaining>0){
     if(this.bear){
      // 黑熊按距離結束，持續安排障礙，不遞減剩餘次數。
@@ -236,9 +238,9 @@ export class Run{
     if(this.chase.remaining===1)this.next=Math.max(this.next,Math.ceil(this.advance(this.s,12-this.time+this.chase.at)))
     continue
    }
-   if(!o.follow&&(type===14||type===19)){
+   if(!o.follow&&type===14){
     this.pair=type
-    this.next=Math.ceil(this.advance(s+width,type===14?1.78:2.45))
+    this.next=Math.ceil(this.advance(s+width,1.78))
     continue
    }
    // 相鄰關卡保留至少兩次換道及一次完整起落時間，彎道和坡頂另加視距。
@@ -297,8 +299,8 @@ export class Run{
     if(this.over)return
    }
   }
-  for(const c of this.coins)if(!c.owner.missed&&!c.taken&&Math.abs(c.s-this.s)<.56&&Math.abs(c.x-this.x)<.69&&Math.abs(c.y-this.y-.76)<1.09){c.taken=true;c.owner.picked=true;this.fruit++;this.energy=Math.min(100,this.energy+5)}
-  for(const o of this.objects)if(o.done&&!o.settled&&(o.picked||this.s>o.lastCoin+.56))this.settle(o)
+  for(const c of this.coins)if(!c.owner.missed&&!c.taken&&Math.abs(c.s-this.s)<.56&&Math.abs(c.x-this.x)<.69&&Math.abs(c.y-this.y-.76)<1.09){c.taken=true;this.fruit++;this.energy=Math.min(100,this.energy+5)}
+  for(const o of this.objects)if(o.done&&!o.settled)this.settle(o)
   if(this.objects[0].s+this.objects[0].width<this.s-28)this.objects.shift()
   while(this.coins[0]?.s<this.s-28)this.coins.shift()
   this.path.extend(this.s+110);this.populate()

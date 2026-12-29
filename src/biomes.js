@@ -87,11 +87,10 @@ export function special(pool,base,path,s,o,clock){
  }
  if(t===11)put('treefall',o.s+.3,-2.66,0,1,-1.36*clamp(1-lead,0,1))
  if(t===12)put('boulder',o.s+.8,1.03+clamp(lead,0,1)*3.8,1.02,1,clock*3.3,0,1.1)
- if(t===13||t===15){
-  for(let j=0;j<w;j++)put('ditch',o.s+j+.5,0,0)
-  for(let j=t===13?-3:0;j<(t===13?w+3:w);j++){
-   const v=o.s+j+.5,k=t===15?1.54:5.66
-   const drop=t===13&&j>=0&&j<w?clamp((1.9-lead-j*.12)*1.62,0,1):0
+ if(t===13){
+  for(let j=-3;j<w+3;j++){
+   const v=o.s+j+.5,k=5.66
+   const drop=j>=0&&j<w?clamp((1.9-lead-j*.12)*1.62,0,1):0
    put('plank',v,0,-drop*5.6,k,drop*(j-1),path.bend(v)[1]+drop)
    for(const d of [-1,1])put('beam',v,d*k*.5,0,1,0,path.bend(v)[1])
   }
