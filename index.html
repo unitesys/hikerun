@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>森林跑跑跑 RUN</title><link rel="preload" href="images/forest-cover.png" as="image"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="images/bluebird-logo09.png"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<canvas id="view"></canvas>
+<section id="home">
+<header><img src="images/bluebird-logo09.png" alt="">青鳥趴趴走<span>山林系列</span></header>
+<div id="intro">
+<div class="over">FOREST RUN</div>
+<h1><img src="images/forest-title.png" alt="森林跑跑跑 RUN"></h1>
+<p>穿越林間彎道，收集松果，挑戰最遠紀錄。</p>
+<div id="pick"><button data-sex="0" aria-pressed="true"><i></i>女登山者</button><button data-sex="1" aria-pressed="false"><i></i>男登山者</button></div>
+<div id="modes"><label>難度<select id="difficulty"></select></label><label>森林環境<select id="forest"><option value="-1">隨機（依難度）</option></select></label></div>
+<button class="gold" id="start" disabled>森林載入中…</button>
+<div class="best">最佳距離 <strong id="best">0 m</strong>　最高分 <strong id="record">0</strong></div>
+</div>
+<nav><button id="guide">玩法說明</button><button id="settings">畫面與聲音</button></nav>
+<div class="keys"><kbd>←</kbd><kbd>→</kbd> 換道　 <kbd>↑</kbd> 跳躍　 <kbd>↓</kbd> 滑鏟　 <kbd>空白鍵</kbd> 大跳躍</div>
+</section>
+<section id="hud" hidden><div class="strip"><div><img src="images/bluebird-logo09.png" alt=""><b id="distance"></b><small id="speed"></small></div><div><span class="nut"></span><b id="count"></b><small>分數</small><b id="score"></b></div><button id="pause" aria-label="暫停">Ⅱ</button></div><div id="danger" hidden></div><div id="notice"></div><div id="combo"></div><div id="hint" hidden></div><div id="meters" hidden></div></section>
+<section id="overlay" hidden><article><div class="over">FOREST RUN</div><h2 id="title"></h2><div id="content"></div><div id="actions"></div></article></section>
+<output id="error" hidden></output>
+</main><script type="module" src="src/main.js"></script></body></html>

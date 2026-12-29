@@ -1,0 +1,22 @@
+{
+  "name": "森林跑跑跑 RUN",
+  "short_name": "森林跑跑跑 RUN",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#123f33",
+  "background_color": "#123f33",
+  "icons": [
+    {
+      "src": "./images/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./images/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
