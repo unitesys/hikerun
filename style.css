@@ -352,3 +352,11 @@ main:has(#home:not([hidden])) #view{visibility:hidden}
 @media(orientation:portrait) and (max-width:365px){
  .mobile #home:before{top:calc(var(--top) + 65px);bottom:29%;mask-image:linear-gradient(transparent,black 14%,black 60%,transparent)}
 }
+
+/* 首頁控制項靠齊視窗兩側，保留原本的遊戲畫幅與文字尺寸。 */
+@media (orientation:landscape){
+ html:not(.mobile) main:has(#home:not([hidden])){overflow:visible}
+ html:not(.mobile) #home:not([hidden]){width:100vw;left:calc(50% - 50vw);--home-edge:clamp(20px,3vw,68px)}
+ html:not(.mobile) #home header,html:not(.mobile) #home #intro{left:var(--home-edge)}
+ html:not(.mobile) #home nav{right:var(--home-edge)}
+}
